@@ -21,18 +21,21 @@ func init() {
 	if val, ok := binding.Validator.Engine().(*validator.Validate); ok {
 		en := en.New()
 		unt := ut.New(en, en)
-		transl, _ := unt.GetTranslator("en")
+		transl, _ = unt.GetTranslator("en")
 		en_translation.RegisterDefaultTranslations(val, transl)
 	}
 }
 
-func ValidateUserError(validation_err error) *rest_err.RestErr {
+func ValidateUserError(
+	validation_err error,
+) *rest_err.RestErr {
+
 	var jsonErr *json.UnmarshalTypeError
-	var jsonValidatorError validator.ValidationErrors
+	var jsonValidationError validator.ValidationErrors
 
 	if errors.As(validation_err, &jsonErr) {
 		return rest_err.NewBadRequestError("Invalid field type")
-	} else if errors.As(validation_err, &jsonValidatorError) {
+	} else if errors.As(validation_err, &jsonValidationError) {
 		errorsCauses := []rest_err.Causes{}
 
 		for _, e := range validation_err.(validator.ValidationErrors) {
